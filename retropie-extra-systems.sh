@@ -36,6 +36,7 @@ NAMES_YML="https://raw.githubusercontent.com/batocera-linux/batocera.linux/d0c14
 #     si    = μονόχρωμο logo του Simple Icons: με το χρώμα στη λίστα συστημάτων, λευκό στη λίστα παιχνιδιών
 #     white = λευκό logo: βάφεται με το χρώμα στη λίστα συστημάτων, μένει λευκό στη λίστα παιχνιδιών
 #     color = έγχρωμο logo (SVG ή PNG), ίδιο και στις δύο λίστες
+#     recolor = logo για ανοιχτό φόντο· η ανοιχτή εκδοχή φτιάχνεται αλλάζοντας τα χρώματα (χρώμα = «σκούρο>ανοιχτό,...»)
 #     inline = logo ενσωματωμένο σε αυτό το script (δες inline_logo)
 #     (κενό) = logo από το Carbon του Batocera
 #   περίγραμμα: αρχείο από τα περιγράμματα του Carbon του Batocera (κενό = <όνομα>.svg)
@@ -47,7 +48,7 @@ xboxone|Xbox One|white|107C10|$ABN/xboxone.svg|xbox360.svg
 xboxseriesx|Xbox Series X|white|107C10|$RPS5/XBOX%20Series%20X.png|xbox360.svg
 switch2|Nintendo Switch 2||||switch.svg
 atarifalcon|Atari Falcon||||atarist.svg
-dsi|Nintendo DSi||||nds.svg
+dsi|Nintendo DSi|recolor|000000>FFFFFF,939598>C9CBCE|https://upload.wikimedia.org/wikipedia/commons/d/dd/Nintendo_DSi_logo.svg|nds.svg
 palm|Palm OS||||
 pc6001|NEC PC-6001|bato||$BATO/pc60.svg|
 plus4|Commodore Plus/4||||cplus4.svg
@@ -72,6 +73,7 @@ misc moto msx n64 nds neogeo nes ngp ngpc odyssey2 oric pc pce-cd pcengine pcfx 
 retropie samcoupe saturn scummvm sega32x segacd sg-1000 snes solarus steam stratagus supergrafx tg-cd tg16
 ti99 trs-80 vectrex videopac virtualboy wii wonderswan wonderswancolor x68000 zmachine zxspectrum "
 
+UA="retropielogos/1.0 (https://github.com/sotris99/retropielogos)"
 THEME_SET="carbon"
 ROMS="$HOME/RetroPie/roms"
 RPSETUP="${RPSETUP:-$HOME/RetroPie-Setup}"
@@ -81,6 +83,7 @@ SUDO="${SUDO-sudo}"
 set -eu
 export LC_ALL=C
 die() { echo "ΣΦΑΛΜΑ: $*" >&2; exit 1; }
+fetch() { curl -fsSL -A "$UA" "$1" -o "$2" 2>/dev/null; }  # $1=url $2=αρχείο
 
 [ "$(id -u)" -ne 0 ] || die "τρέξ' το χωρίς sudo, ως ο χρήστης του RetroPie (pi)"
 [ -f "$ES_ETC/themes/$THEME_SET/carbon.xml" ] || die "δεν βρέθηκε το theme Carbon στο $ES_ETC/themes/$THEME_SET"
@@ -110,7 +113,7 @@ xmlstarlet val -q "$CFG" || die "το $CFG δεν είναι έγκυρο XML, �
 BACKUP=""
 
 # Πλήρη ονόματα συστημάτων από το Batocera (αν δεν κατέβει, μένει το σύντομο όνομα)
-curl -fsSL "$NAMES_YML" -o "$tmp/names.yml" 2>/dev/null || : > "$tmp/names.yml"
+fetch "$NAMES_YML" "$tmp/names.yml" || : > "$tmp/names.yml"
 printf '%s\n' "$SPECIAL" > "$tmp/special"
 
 # Σχέδιο ανά σύστημα:
@@ -448,7 +451,7 @@ XML
 # Κατεβάζει logo και περίγραμμα και φτιάχνει το theme. Ορίζει τα HAVE_LOGO / HAVE_CTRL.
 install_theme() {  # $1=theme folder $2=kind $3=color $4=logo url $5=controller url
     local work="$tmp/theme-$1" dir="$ES_ETC/themes/$THEME_SET/$1" ext="${4##*.}" cext="${5##*.}"
-    local sys="" lst="" tint="" ctrl="" f
+    local sys="" lst="" tint="" ctrl="" f pair map
     HAVE_LOGO=0
     HAVE_CTRL=0
     mkdir -p "$work"
@@ -457,7 +460,7 @@ install_theme() {  # $1=theme folder $2=kind $3=color $4=logo url $5=controller 
             sys=system.svg
             lst=system-light.svg
         fi
-    elif curl -fsSL "$4" -o "$work/src.$ext" 2>/dev/null; then
+    elif fetch "$4" "$work/src.$ext"; then
         case "$2" in
             si)
                 if make_si_logo "$work/src.$ext" "$work" "$3"; then
@@ -473,11 +476,21 @@ install_theme() {  # $1=theme folder $2=kind $3=color $4=logo url $5=controller 
                 cp "$work/src.$ext" "$work/system.$ext"
                 sys="system.$ext"; lst="$sys"
                 ;;
+            recolor)
+                # χρώμα = ζεύγη «σκούρο>ανοιχτό» χωρισμένα με κόμμα, π.χ. 000000>FFFFFF,939598>C9CBCE
+                cp "$work/src.$ext" "$work/system.svg"
+                map=()
+                for pair in ${3//,/ }; do
+                    map+=(-e "s/#${pair%%>*}/#${pair#*>}/gI")
+                done
+                sed "${map[@]}" "$work/src.$ext" > "$work/system-light.svg"
+                sys=system.svg; lst=system-light.svg
+                ;;
             bato)
                 cp "$work/src.$ext" "$work/system.svg"
                 sys=system.svg; lst=system.svg
                 # λευκή εκδοχή για το σκούρο φόντο της λίστας παιχνιδιών, αν υπάρχει
-                if curl -fsSL "${4%.svg}-w.svg" -o "$work/system-light.svg" 2>/dev/null; then
+                if fetch "${4%.svg}-w.svg" "$work/system-light.svg"; then
                     lst=system-light.svg
                 fi
                 ;;
@@ -487,7 +500,7 @@ install_theme() {  # $1=theme folder $2=kind $3=color $4=logo url $5=controller 
         if inline_controller "${5#inline:}" "$work"; then
             ctrl=controller.svg
         fi
-    elif curl -fsSL "$5" -o "$work/controller.$cext" 2>/dev/null; then
+    elif fetch "$5" "$work/controller.$cext"; then
         ctrl="controller.$cext"
     fi
     [ -n "$sys$ctrl" ] || return 1

@@ -57,7 +57,7 @@ bash retropie-extra-systems.sh gamecom pv1000 supracan
 | `bennugd` | BennuGD | emulator RetroPie: `lr-bennugd` | ✓ (Batocera) | — |
 | `c128` | Commodore 128 | `.sh` | ✓ (Batocera) | ✓ |
 | `cdi` | CD-i | `.sh` | ✓ (Batocera) | ✓ |
-| `dsi` | Nintendo DSi | `.sh` | — (όνομα σε κείμενο) | ≈ DS |
+| `dsi` | Nintendo DSi | `.sh` | ✓ (Wikimedia Commons) | ≈ DS |
 | `easyrpg` | EasyRPG | `.sh` | ✓ (Batocera) | ✓ |
 | `electron` | Electron | `.sh` | ✓ (Batocera) | ✓ |
 | `flash` | Flash Player | `.sh` | ✓ (Batocera) | ✓ |
@@ -138,7 +138,8 @@ bash retropie-extra-systems.sh gamecom pv1000 supracan
 
 - **Παλιές εκδόσεις του EmulationStation:** Όσες βγήκαν πριν το 2025 (μέχρι και την v2.11.2, δηλαδή οι περισσότερες εγκαταστάσεις) έχουν παλιό SVG parser. Όλα τα logo και τα περιγράμματα δοκιμάστηκαν με αυτόν. Τα SVG του PS4 και του PS5 διορθώνονται αυτόματα, και για το GTA VI χρησιμοποιείται PNG, γιατί το SVG του δεν εμφανίζεται σωστά.
 - **Μόνο για το Carbon:** Τα themes «πατάνε» πάνω στο `carbon.xml`. Αν το ενεργό theme σου είναι άλλο, το script σε ειδοποιεί.
-- **Χωρίς logo:** Atari Falcon, Nintendo DSi. Δείχνουν το όνομά τους με τη γραμματοσειρά του Carbon.
+- **Χωρίς logo:** Atari Falcon, γιατί δεν υπάρχει logo του σε καμία από τις πηγές. Δείχνει το όνομά του με τη γραμματοσειρά του Carbon.
+- **Nintendo DSi:** Το logo κατεβαίνει από το Wikimedia Commons την ώρα της εγκατάστασης. Η εκδοχή για τη σκούρα κεφαλίδα της λίστας παιχνιδιών φτιάχνεται αυτόματα με αλλαγή χρωμάτων (μαύρο → λευκό, γκρι → ανοιχτό γκρι). Αν το Wikimedia δεν απαντά, το DSi μπαίνει με το όνομά του σε κείμενο και το περίγραμμα, όπως το Falcon.
 - **Χωρίς περίγραμμα:** BennuGD, N-Gage, Palm, PC-6001, Sinclair QL, Sega Pico, Vircon32, VMU.
 
 ## Αρχεία
@@ -161,6 +162,7 @@ bash retropie-extra-systems.sh gamecom pv1000 supracan
 - [art-book-next-es-de](https://github.com/anthonycaccese/art-book-next-es-de): logo Xbox One.
 - [ReskinPS5](https://github.com/DoganM95/ReskinPS5): σήμα Xbox Series X|S.
 - [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons): logo GTA VI.
+- [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Nintendo_DSi_logo.svg): logo Nintendo DSi (public domain).
 - [RetroPie-Setup](https://github.com/RetroPie/RetroPie-Setup): ποια συστήματα έχουν emulator και πώς τα καταχωρεί το RetroPie.
 - Sinclair QL και Sharp MZ-700: φτιαγμένα για αυτό το project από σκαναρίσματα και από την οθόνη επίδειξης του MZ-700.
 
