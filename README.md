@@ -53,7 +53,7 @@ bash retropie-extra-systems.sh gamecom pv1000 supracan
 | `apple2gs` | Apple IIGS | `.sh` | ✓ (Batocera) | ✓ |
 | `arcadia` | Arcadia 2001 | emulator RetroPie: `lr-mess` | ✓ (Batocera) | ✓ |
 | `arduboy` | Arduboy | `.sh` | ✓ (Batocera) | ✓ |
-| `atarifalcon` | Atari Falcon | `.sh` | — (όνομα σε κείμενο) | ≈ Atari ST |
+| `atarifalcon` | Atari Falcon | `.sh` | ✓ (δικό μας (από φωτογραφίες του σήματος)) | ✓ (του Atari ST, ίδιο κουτί) |
 | `bennugd` | BennuGD | emulator RetroPie: `lr-bennugd` | ✓ (Batocera) | — |
 | `c128` | Commodore 128 | `.sh` | ✓ (Batocera) | ✓ |
 | `cdi` | CD-i | `.sh` | ✓ (Batocera) | ✓ |
@@ -138,32 +138,35 @@ bash retropie-extra-systems.sh gamecom pv1000 supracan
 
 - **Παλιές εκδόσεις του EmulationStation:** Όσες βγήκαν πριν το 2025 (μέχρι και την v2.11.2, δηλαδή οι περισσότερες εγκαταστάσεις) έχουν παλιό SVG parser. Όλα τα logo και τα περιγράμματα δοκιμάστηκαν με αυτόν. Τα SVG του PS4 και του PS5 διορθώνονται αυτόματα, και για το GTA VI χρησιμοποιείται PNG, γιατί το SVG του δεν εμφανίζεται σωστά.
 - **Μόνο για το Carbon:** Τα themes «πατάνε» πάνω στο `carbon.xml`. Αν το ενεργό theme σου είναι άλλο, το script σε ειδοποιεί.
-- **Χωρίς logo:** Atari Falcon, γιατί δεν υπάρχει logo του σε καμία από τις πηγές. Δείχνει το όνομά του με τη γραμματοσειρά του Carbon.
-- **Nintendo DSi:** Το logo κατεβαίνει από το Wikimedia Commons την ώρα της εγκατάστασης. Η εκδοχή για τη σκούρα κεφαλίδα της λίστας παιχνιδιών φτιάχνεται αυτόματα με αλλαγή χρωμάτων (μαύρο → λευκό, γκρι → ανοιχτό γκρι). Αν το Wikimedia δεν απαντά, το DSi μπαίνει με το όνομά του σε κείμενο και το περίγραμμα, όπως το Falcon.
+- **Nintendo DSi:** Το logo κατεβαίνει από το Wikimedia Commons την ώρα της εγκατάστασης. Η εκδοχή για τη σκούρα κεφαλίδα της λίστας παιχνιδιών φτιάχνεται αυτόματα με αλλαγή χρωμάτων (μαύρο → λευκό, γκρι → ανοιχτό γκρι). Αν το Wikimedia δεν απαντά, το DSi μπαίνει με το όνομά του σε κείμενο και το περίγραμμα.
+- **Atari Falcon:** Το logo είναι το σήμα «ATARI FALCON030» του υπολογιστή, ξαναφτιαγμένο σε vector από φωτογραφίες. Έχει δικό του σκούρο φόντο, γι' αυτό είναι ίδιο και στη λίστα συστημάτων και στη λίστα παιχνιδιών.
 - **Χωρίς περίγραμμα:** BennuGD, N-Gage, Palm, PC-6001, Sinclair QL, Sega Pico, Vircon32, VMU.
 
 ## Αρχεία
 
 | Αρχείο | Τι είναι |
 |---|---|
-| `retropie-extra-systems.sh` | Το script. Τα logo του QL και του MZ-700 είναι ενσωματωμένα μέσα του. |
+| `retropie-extra-systems.sh` | Το script. Τα logo του QL, του MZ-700 και του Falcon είναι ενσωματωμένα μέσα του. |
 | `logos/sinclair-ql.svg`, `logos/sinclair-ql-light.svg` | Logo «sinclair QL» για ανοιχτό και για σκούρο φόντο |
 | `logos/sharp-mz700.svg`, `logos/sharp-mz700-light.svg` | Logo «SHARP PERSONAL COMPUTER MZ700 SERIES» για ανοιχτό και για σκούρο φόντο |
 | `logos/sharp-mz700-outline.svg` | Περίγραμμα του MZ-700 στο στυλ του Carbon |
+| `logos/atari-falcon030.svg` | Logo «ATARI FALCON030» όπως το σήμα του υπολογιστή, ίδιο για ανοιχτό και για σκούρο φόντο |
 | `docs/` | Εικόνες προεπισκόπησης |
 
 ![Sinclair QL και Sharp MZ-700 στο Carbon](docs/ql-mz700-preview.png)
+
+![Atari Falcon στο Carbon](docs/atari-falcon-preview.png)
 
 ## Πηγές
 
 - [Carbon του Batocera](https://github.com/fabricecaruso/es-theme-carbon): τα περισσότερα logo και περιγράμματα.
 - [Λίστα συστημάτων του Batocera](https://github.com/batocera-linux/batocera.linux/blob/master/package/batocera/emulationstation/batocera-es-system/es_systems.yml): τα πλήρη ονόματα.
-- [Simple Icons](https://github.com/simple-icons/simple-icons): logo PS4 και PS5.
+- [Simple Icons](https://github.com/simple-icons/simple-icons): logo PS4 και PS5, και το σήμα Fuji στο logo του Falcon.
 - [art-book-next-es-de](https://github.com/anthonycaccese/art-book-next-es-de): logo Xbox One.
 - [ReskinPS5](https://github.com/DoganM95/ReskinPS5): σήμα Xbox Series X|S.
 - [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons): logo GTA VI.
 - [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Nintendo_DSi_logo.svg): logo Nintendo DSi (public domain).
 - [RetroPie-Setup](https://github.com/RetroPie/RetroPie-Setup): ποια συστήματα έχουν emulator και πώς τα καταχωρεί το RetroPie.
-- Sinclair QL και Sharp MZ-700: φτιαγμένα για αυτό το project από σκαναρίσματα και από την οθόνη επίδειξης του MZ-700.
+- Sinclair QL, Sharp MZ-700 και Atari Falcon: φτιαγμένα για αυτό το project από σκαναρίσματα, από την οθόνη επίδειξης του MZ-700 και από φωτογραφίες του σήματος του Falcon.
 
 Όλα τα logo και τα εμπορικά σήματα ανήκουν στους κατόχους τους. Το script κατεβάζει τα logo των τρίτων από τις πηγές τους και δεν τα αναδιανέμει.
