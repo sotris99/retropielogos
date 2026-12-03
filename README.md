@@ -1,0 +1,167 @@
+# retropielogos
+
+Προσθέτει στη λίστα συστημάτων του **EmulationStation στο RetroPie** (theme **Carbon**) συστήματα που δεν έχει από μόνο του, όπως PS5, Xbox Series X, Commodore 128, Sinclair QL, Sharp MZ-700 και άλλα. Κάθε σύστημα μπαίνει με το **logo** του και το **περίγραμμα της κονσόλας ή του υπολογιστή**, στο ίδιο στυλ με τα συστήματα του ίδιου του Carbon.
+
+![Το Sharp MZ-700 στο Carbon](docs/mz700-preview.png)
+
+## Τι κάνει
+
+Για κάθε σύστημα το script:
+
+1. **Φτιάχνει theme** στο `/etc/emulationstation/themes/carbon/<σύστημα>/`:
+   - logo στη λευκή λωρίδα της λίστας συστημάτων και ανοιχτόχρωμη εκδοχή του στη σκούρα κεφαλίδα της λίστας παιχνιδιών,
+   - περίγραμμα πάνω από το logo (το Carbon το βάφει σκούρο κόκκινο) και μικρό πάνω δεξιά στη λίστα παιχνιδιών,
+   - όπου δεν υπάρχει logo, το όνομα του συστήματος με τη γραμματοσειρά και το χρώμα του Carbon.
+2. **Το προσθέτει στο `es_systems.cfg`** σε αλφαβητική σειρά, όπως κάνει και το RetroPie, και κρατά πρώτα αντίγραφο ασφαλείας:
+   - αν το RetroPie έχει emulator για το σύστημα (π.χ. `zx81` → `lr-81`), η εγγραφή γίνεται **ακριβώς όπως θα την έκανε το RetroPie**, οπότε τα παιχνίδια παίζουν μόλις εγκαταστήσεις τον emulator,
+   - αλλιώς το σύστημα ανοίγει αρχεία **`.sh`**, όπως τα Ports (π.χ. scripts για Remote Play, streaming κ.λπ.).
+3. **Φτιάχνει τον φάκελο** `~/RetroPie/roms/<σύστημα>`.
+
+Μπορείς να το ξανατρέξεις όσες φορές θέλεις. Τα συστήματα που υπάρχουν ήδη δεν τα ξαναπροσθέτει. Μόνο ανανεώνει το logo και το περίγραμμά τους.
+
+## Απαιτήσεις
+
+- RetroPie με EmulationStation και το theme **Carbon**, που είναι το προεπιλεγμένο.
+- Internet στο Pi: τα logo κατεβαίνουν από συγκεκριμένες, «κλειδωμένες» εκδόσεις αποθετηρίων στο GitHub.
+- `curl`, `python3` και `xmlstarlet`, που υπάρχουν ήδη σε κάθε εγκατάσταση RetroPie.
+
+## Εγκατάσταση και χρήση
+
+Από SSH στο Pi, **ως `pi` και όχι με `sudo`**. Το script ζητά κωδικό μόνο όπου χρειάζεται:
+
+```bash
+wget https://raw.githubusercontent.com/sotris99/retropielogos/main/retropie-extra-systems.sh
+
+# όλα τα συστήματα της προεπιλεγμένης λίστας
+bash retropie-extra-systems.sh
+
+# ή μόνο όσα γράψεις: οποιοδήποτε όνομα συστήματος του Batocera, και κεφαλαία ή μικρά
+bash retropie-extra-systems.sh gamecom pv1000 supracan
+```
+
+Μετά κάνε restart το EmulationStation: **Start → Quit → Restart EmulationStation**.
+
+> **Γιατί δεν φαίνεται ένα σύστημα;** Το EmulationStation δείχνει ένα σύστημα μόνο αν ο φάκελός του στο `~/RetroPie/roms/` έχει τουλάχιστον ένα αρχείο. Για τα συστήματα με `.sh` βάλε εκεί τα scripts που θέλεις να ανοίγουν. Για μια γρήγορη δοκιμή φτάνει κι ένα άδειο αρχείο: `touch ~/RetroPie/roms/ps4/test.sh`.
+
+Στο τέλος το script δείχνει τι έκανε για κάθε σύστημα, ποια έμειναν χωρίς logo ή περίγραμμα και ποιο πακέτο του RetroPie χρειάζεται όπου υπάρχει emulator.
+
+## Συστήματα της προεπιλεγμένης λίστας
+
+| Όνομα | Σύστημα | Ανοίγει | Logo | Περίγραμμα |
+|---|---|---|---|---|
+| `amigacdtv` | Amiga CDTV | `.sh` | ✓ (Batocera) | ✓ |
+| `apple2gs` | Apple IIGS | `.sh` | ✓ (Batocera) | ✓ |
+| `arcadia` | Arcadia 2001 | emulator RetroPie: `lr-mess` | ✓ (Batocera) | ✓ |
+| `arduboy` | Arduboy | `.sh` | ✓ (Batocera) | ✓ |
+| `atarifalcon` | Atari Falcon | `.sh` | — (όνομα σε κείμενο) | ≈ Atari ST |
+| `bennugd` | BennuGD | emulator RetroPie: `lr-bennugd` | ✓ (Batocera) | — |
+| `c128` | Commodore 128 | `.sh` | ✓ (Batocera) | ✓ |
+| `cdi` | CD-i | `.sh` | ✓ (Batocera) | ✓ |
+| `dsi` | Nintendo DSi | `.sh` | — (όνομα σε κείμενο) | ≈ DS |
+| `easyrpg` | EasyRPG | `.sh` | ✓ (Batocera) | ✓ |
+| `electron` | Electron | `.sh` | ✓ (Batocera) | ✓ |
+| `flash` | Flash Player | `.sh` | ✓ (Batocera) | ✓ |
+| `fm7` | Fujitsu FM-7 Series | emulator RetroPie: `xm7` | ✓ (Batocera) | ✓ |
+| `fmtowns` | FM-TOWNS | `.sh` | ✓ (Batocera) | ✓ |
+| `gamecom` | Game.com | `.sh` | ✓ (Batocera) | ✓ |
+| `gta6` | Grand Theft Auto VI | `.sh` | ✓ (Dashboard Icons) | ≈ χειριστήριο PS4 |
+| `j2me` | Java 2 MicroEdition | `.sh` | ✓ (Batocera) | ✓ |
+| `lowresnx` | Lowres NX | `.sh` | ✓ (Batocera) | ✓ |
+| `megaduck` | Mega Duck / Cougar Boy | `.sh` | ✓ (Batocera) | ✓ |
+| `model3` | Model 3 | `.sh` | ✓ (Batocera) | ✓ |
+| `msx2` | MSX2 | `.sh` | ✓ (Batocera) | ✓ |
+| `msxturbor` | MSX Turbo-R | `.sh` | ✓ (Batocera) | ✓ |
+| `mz700` | Sharp MZ-700 | `.sh` | ✓ (δικό μας (από την οθόνη του MZ-700)) | ✓ (δικό μας) |
+| `ngage` | N-Gage | `.sh` | ✓ (Batocera) | — |
+| `openbor` | OpenBOR | `.sh` | ✓ (Batocera) | ✓ |
+| `palm` | Palm OS | `.sh` | ✓ (Batocera) | — |
+| `pc6001` | NEC PC-6001 | `.sh` | ✓ (Batocera) | — |
+| `pet` | Commodore PET | `.sh` | ✓ (Batocera) | ✓ |
+| `plus4` | Commodore Plus/4 | `.sh` | ✓ (Batocera) | ✓ |
+| `ps4` | PlayStation 4 | `.sh` | ✓ (Simple Icons) | ✓ |
+| `ps5` | PlayStation 5 | `.sh` | ✓ (Simple Icons) | ≈ χειριστήριο PS4 |
+| `psvita` | PlayStation Vita | `.sh` | ✓ (Batocera) | ✓ (γεμάτη εικόνα) |
+| `ql` | Sinclair QL | `.sh` | ✓ (δικό μας (από σκαναρίσματα)) | — |
+| `scv` | Super Cassette Vision | `.sh` | ✓ (Batocera) | ✓ |
+| `segapico` | Sega Pico | `.sh` | ✓ (Batocera) | — |
+| `sgb` | Super Game Boy | `.sh` | ✓ (Batocera) | ✓ |
+| `spectravideo` | Spectravideo SV-328 | `.sh` | ✓ (Batocera) | ✓ (γεμάτη εικόνα) |
+| `sufami` | SuFami Turbo | `.sh` | ✓ (Batocera) | ✓ |
+| `supervision` | Supervision | `.sh` | ✓ (Batocera) | ✓ |
+| `switch2` | Nintendo Switch 2 | `.sh` | ✓ (Batocera) | ≈ Switch |
+| `tic80` | TIC-80 | emulator RetroPie: `lr-tic80` | ✓ (Batocera) | ✓ |
+| `uzebox` | Uzebox | `.sh` | ✓ (Batocera) | ✓ |
+| `vic20` | Commodore VIC-20 | `.sh` | ✓ (Batocera) | ✓ |
+| `vircon32` | Vircon32 | `.sh` | ✓ (Batocera) | — |
+| `vmu` | Dreamcast VMU | `.sh` | ✓ (Batocera) | — |
+| `vsmile` | V.Smile | `.sh` | ✓ (Batocera) | ✓ |
+| `wasm4` | WASM-4 | `.sh` | ✓ (Batocera) | ✓ |
+| `windows` | Windows | `.sh` | ✓ (Batocera) | ✓ |
+| `x1` | Sharp X1 | emulator RetroPie: `lr-x1` | ✓ (Batocera) | ✓ |
+| `xbox` | Xbox | `.sh` | ✓ (Batocera) | ✓ |
+| `xbox360` | Xbox 360 | `.sh` | ✓ (Batocera) | ✓ |
+| `xboxone` | Xbox One | `.sh` | ✓ (art-book-next) | ≈ χειριστήριο Xbox 360 |
+| `xboxseriesx` | Xbox Series X | `.sh` | ✓ (ReskinPS5 (σήμα X|S)) | ≈ χειριστήριο Xbox 360 |
+| `zx81` | ZX81 | emulator RetroPie: `lr-81` | ✓ (Batocera) | ✓ |
+
+**≈** σημαίνει ότι δεν υπάρχει σχέδιο για τη συγκεκριμένη συσκευή και μπαίνει το πιο κοντινό της ίδιας οικογένειας.
+**Γεμάτη εικόνα** σημαίνει ότι η πηγή έχει μόνο σχέδιο γεμάτο χρώμα και όχι σε γραμμές.
+
+Τα συστήματα με emulator του RetroPie εγκαθίστανται από **RetroPie-Setup → Manage packages**:
+
+| Σύστημα | Πακέτο |
+|---|---|
+| Sinclair ZX81 | `lr-81` |
+| Arcadia 2001 | `lr-mess` |
+| BennuGD | `lr-bennugd` |
+| Fujitsu FM-7 | `xm7` |
+| TIC-80 | `lr-tic80` |
+| Sharp X1 | `lr-x1` |
+
+## Πώς προσθέτω κι άλλο σύστημα
+
+- **Σύστημα του Batocera:** δώσ' το απλώς στην εντολή, π.χ. `bash retropie-extra-systems.sh pv1000`. Το logo, το περίγραμμα και το πλήρες όνομα έρχονται αυτόματα από το Carbon και τη λίστα συστημάτων του Batocera.
+- **Μόνιμα στην προεπιλογή:** πρόσθεσέ το στη μεταβλητή `DEFAULT` στην αρχή του script.
+- **Διαφορετικό όνομα, logo ή περίγραμμα:** πρόσθεσε μια γραμμή στον πίνακα `SPECIAL` με τη μορφή `όνομα|πλήρες όνομα|είδος logo|χρώμα|πηγή logo|περίγραμμα`. Για παράδειγμα, το `segapico` παίρνει το logo `pico` του Batocera και το `vic20` το περίγραμμα `c20.svg`. Τα είδη logo εξηγούνται σε σχόλια μέσα στο script.
+
+## Τι αλλάζει στο σύστημα και πώς το αναιρείς
+
+| Τι | Πού | Αναίρεση |
+|---|---|---|
+| Themes | `/etc/emulationstation/themes/carbon/<σύστημα>/` | `sudo rm -r /etc/emulationstation/themes/carbon/<σύστημα>` |
+| Εγγραφές συστημάτων | `~/.emulationstation/es_systems.cfg` αν έχεις δικό σου αντίγραφο, αλλιώς `/etc/emulationstation/es_systems.cfg` | επαναφορά του αντιγράφου `es_systems.cfg.bak-<ημερομηνία>` που κρατά το script δίπλα στο αρχείο |
+| Φάκελοι | `~/RetroPie/roms/<σύστημα>` | σβήνονται με το χέρι, αν δεν τους θες |
+
+Τα themes που έχει ήδη το Carbon του RetroPie (π.χ. `nes`, `msx`) **δεν τα αγγίζει** ποτέ.
+
+## Σημειώσεις
+
+- **Παλιές εκδόσεις του EmulationStation:** Όσες βγήκαν πριν το 2025 (μέχρι και την v2.11.2, δηλαδή οι περισσότερες εγκαταστάσεις) έχουν παλιό SVG parser. Όλα τα logo και τα περιγράμματα δοκιμάστηκαν με αυτόν. Τα SVG του PS4 και του PS5 διορθώνονται αυτόματα, και για το GTA VI χρησιμοποιείται PNG, γιατί το SVG του δεν εμφανίζεται σωστά.
+- **Μόνο για το Carbon:** Τα themes «πατάνε» πάνω στο `carbon.xml`. Αν το ενεργό theme σου είναι άλλο, το script σε ειδοποιεί.
+- **Χωρίς logo:** Atari Falcon, Nintendo DSi. Δείχνουν το όνομά τους με τη γραμματοσειρά του Carbon.
+- **Χωρίς περίγραμμα:** BennuGD, N-Gage, Palm, PC-6001, Sinclair QL, Sega Pico, Vircon32, VMU.
+
+## Αρχεία
+
+| Αρχείο | Τι είναι |
+|---|---|
+| `retropie-extra-systems.sh` | Το script. Τα logo του QL και του MZ-700 είναι ενσωματωμένα μέσα του. |
+| `logos/sinclair-ql.svg`, `logos/sinclair-ql-light.svg` | Logo «sinclair QL» για ανοιχτό και για σκούρο φόντο |
+| `logos/sharp-mz700.svg`, `logos/sharp-mz700-light.svg` | Logo «SHARP PERSONAL COMPUTER MZ700 SERIES» για ανοιχτό και για σκούρο φόντο |
+| `logos/sharp-mz700-outline.svg` | Περίγραμμα του MZ-700 στο στυλ του Carbon |
+| `docs/` | Εικόνες προεπισκόπησης |
+
+![Sinclair QL και Sharp MZ-700 στο Carbon](docs/ql-mz700-preview.png)
+
+## Πηγές
+
+- [Carbon του Batocera](https://github.com/fabricecaruso/es-theme-carbon): τα περισσότερα logo και περιγράμματα.
+- [Λίστα συστημάτων του Batocera](https://github.com/batocera-linux/batocera.linux/blob/master/package/batocera/emulationstation/batocera-es-system/es_systems.yml): τα πλήρη ονόματα.
+- [Simple Icons](https://github.com/simple-icons/simple-icons): logo PS4 και PS5.
+- [art-book-next-es-de](https://github.com/anthonycaccese/art-book-next-es-de): logo Xbox One.
+- [ReskinPS5](https://github.com/DoganM95/ReskinPS5): σήμα Xbox Series X|S.
+- [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons): logo GTA VI.
+- [RetroPie-Setup](https://github.com/RetroPie/RetroPie-Setup): ποια συστήματα έχουν emulator και πώς τα καταχωρεί το RetroPie.
+- Sinclair QL και Sharp MZ-700: φτιαγμένα για αυτό το project από σκαναρίσματα και από την οθόνη επίδειξης του MZ-700.
+
+Όλα τα logo και τα εμπορικά σήματα ανήκουν στους κατόχους τους. Το script κατεβάζει τα logo των τρίτων από τις πηγές τους και δεν τα αναδιανέμει.
