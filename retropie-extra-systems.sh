@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # retropie-extra-systems.sh
-# Βάζει συστήματα στη λίστα του EmulationStation (RetroPie, theme Carbon), με το logo τους
-# και το περίγραμμα της κονσόλας/του υπολογιστή, όπως τα συστήματα του ίδιου του Carbon.
+# Βάζει συστήματα στη λίστα του EmulationStation (RetroPie, themes Carbon και Carbon 2021), με το
+# logo τους και το περίγραμμα της κονσόλας/του υπολογιστή, όπως τα συστήματα του ίδιου του theme.
 #
 #   bash retropie-extra-systems.sh                    -> όλα τα συστήματα της λίστας DEFAULT
 #   bash retropie-extra-systems.sh gamecom pv1000     -> μόνο αυτά (οποιοδήποτε όνομα συστήματος του Batocera)
@@ -9,6 +9,8 @@
 # Για κάθε σύστημα:
 #   - logo (λευκή εκδοχή για το σκούρο φόντο, όπου υπάρχει) και περίγραμμα από το Carbon
 #     του Batocera, σε theme στο /etc/emulationstation/themes/carbon/<σύστημα>
+#     και, όπου είναι εγκατεστημένο, στο /etc/emulationstation/themes/carbon-2021/<σύστημα>
+#     (και στις παραλλαγές carbon-2021-centered και carbon-2021-nometa)
 #   - εγγραφή στο es_systems.cfg, σε αλφαβητική σειρά, όπως κάνει και το RetroPie:
 #       * αν το RetroPie έχει emulator γι' αυτό (π.χ. zx81 -> lr-81), ακριβώς όπως θα το έφτιαχνε
 #         το RetroPie, ώστε να παίζει μόλις εγκαταστήσεις τον emulator
@@ -20,7 +22,7 @@
 # μόνο ανανεώνει το logo και το περίγραμμά τους.
 
 DEFAULT="c128 ps4 ps5 switch2 xbox xbox360 xboxone xboxseriesx zx81 amigacdtv apple2gs arcadia arduboy
-atarifalcon bennugd cdi dsi easyrpg electron flash fm7 fmtowns gamecom j2me lowresnx megaduck model3 msx2 msxturbor mz700 ngage openbor palm pc6001 pet plus4 psvita ql scv segapico sgb spectravideo sufami supervision tic80 uzebox vic20 vircon32 vmu vsmile wasm4 windows x1 gta6"
+atarifalcon bennugd cdi dsi easyrpg electron flash fm7 fmtowns gamecom j2me lowresnx megaduck model2 model3 msx2 msxturbor mz700 ngage openbor palm pc6001 pet plus4 psvita ql scv segapico sgb spectravideo sufami supervision tic80 uzebox vic20 vircon32 vmu vsmile wasm4 windows x1 gta6"
 
 SI="https://raw.githubusercontent.com/simple-icons/simple-icons/16.39.0/icons"
 BATO_ROOT="https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/58399d91a3b46ef4b70919c9fcb9c10323d5a550/art"
@@ -36,6 +38,7 @@ NAMES_YML="https://raw.githubusercontent.com/batocera-linux/batocera.linux/d0c14
 #     si    = μονόχρωμο logo του Simple Icons: με το χρώμα στη λίστα συστημάτων, λευκό στη λίστα παιχνιδιών
 #     white = λευκό logo: βάφεται με το χρώμα στη λίστα συστημάτων, μένει λευκό στη λίστα παιχνιδιών
 #     color = έγχρωμο logo (SVG ή PNG), ίδιο και στις δύο λίστες
+#     recolor = logo για ανοιχτό φόντο· η ανοιχτή εκδοχή φτιάχνεται αλλάζοντας τα χρώματα (χρώμα = «σκούρο>ανοιχτό,...»)
 #     inline = logo ενσωματωμένο σε αυτό το script (δες inline_logo)
 #     (κενό) = logo από το Carbon του Batocera
 #   περίγραμμα: αρχείο από τα περιγράμματα του Carbon του Batocera (κενό = <όνομα>.svg)
@@ -46,8 +49,10 @@ ps5|PlayStation 5|si|003791|$SI/playstation5.svg|ps4.svg
 xboxone|Xbox One|white|107C10|$ABN/xboxone.svg|xbox360.svg
 xboxseriesx|Xbox Series X|white|107C10|$RPS5/XBOX%20Series%20X.png|xbox360.svg
 switch2|Nintendo Switch 2||||switch.svg
-atarifalcon|Atari Falcon||||atarist.svg
-dsi|Nintendo DSi||||nds.svg
+atarifalcon|Atari Falcon|inline||inline:atarifalcon|atarist.svg
+dsi|Nintendo DSi|recolor|000000>FFFFFF,939598>C9CBCE|https://upload.wikimedia.org/wikipedia/commons/d/dd/Nintendo_DSi_logo.svg|nds.svg
+model2|Sega Model 2||||
+model3|Sega Model 3||||
 palm|Palm OS||||
 pc6001|NEC PC-6001|bato||$BATO/pc60.svg|
 plus4|Commodore Plus/4||||cplus4.svg
@@ -72,6 +77,7 @@ misc moto msx n64 nds neogeo nes ngp ngpc odyssey2 oric pc pce-cd pcengine pcfx 
 retropie samcoupe saturn scummvm sega32x segacd sg-1000 snes solarus steam stratagus supergrafx tg-cd tg16
 ti99 trs-80 vectrex videopac virtualboy wii wonderswan wonderswancolor x68000 zmachine zxspectrum "
 
+UA="retropielogos/1.0 (https://github.com/sotris99/retropielogos)"
 THEME_SET="carbon"
 ROMS="$HOME/RetroPie/roms"
 RPSETUP="${RPSETUP:-$HOME/RetroPie-Setup}"
@@ -81,9 +87,19 @@ SUDO="${SUDO-sudo}"
 set -eu
 export LC_ALL=C
 die() { echo "ΣΦΑΛΜΑ: $*" >&2; exit 1; }
+fetch() { curl -fsSL -A "$UA" "$1" -o "$2" 2>/dev/null; }  # $1=url $2=αρχείο
 
 [ "$(id -u)" -ne 0 ] || die "τρέξ' το χωρίς sudo, ως ο χρήστης του RetroPie (pi)"
-[ -f "$ES_ETC/themes/$THEME_SET/carbon.xml" ] || die "δεν βρέθηκε το theme Carbon στο $ES_ETC/themes/$THEME_SET"
+# Carbon 2021: το προεπιλεγμένο theme στις νεότερες εκδόσεις του RetroPie, μαζί με τις παραλλαγές του
+HAVE_CARBON=0
+[ ! -f "$ES_ETC/themes/$THEME_SET/carbon.xml" ] || HAVE_CARBON=1
+SETS_2021=""
+for d in "$ES_ETC/themes/carbon-2021" "$ES_ETC/themes/carbon-2021-"*; do
+    if [ -f "$d/theme.xml" ]; then
+        SETS_2021="$SETS_2021 ${d##*/}"
+    fi
+done
+[ $HAVE_CARBON = 1 ] || [ -n "$SETS_2021" ] || die "δεν βρέθηκε ούτε το Carbon ούτε το Carbon 2021 στο $ES_ETC/themes"
 for c in curl python3 xmlstarlet; do
     command -v "$c" >/dev/null || die "λείπει το $c"
 done
@@ -110,7 +126,7 @@ xmlstarlet val -q "$CFG" || die "το $CFG δεν είναι έγκυρο XML, �
 BACKUP=""
 
 # Πλήρη ονόματα συστημάτων από το Batocera (αν δεν κατέβει, μένει το σύντομο όνομα)
-curl -fsSL "$NAMES_YML" -o "$tmp/names.yml" 2>/dev/null || : > "$tmp/names.yml"
+fetch "$NAMES_YML" "$tmp/names.yml" || : > "$tmp/names.yml"
 printf '%s\n' "$SPECIAL" > "$tmp/special"
 
 # Σχέδιο ανά σύστημα:
@@ -229,7 +245,7 @@ PY
 
 # Logo ενσωματωμένα στο script -> system.svg (για ανοιχτό φόντο) + system-light.svg (για σκούρο)
 inline_logo() {  # $1=σύστημα $2=φάκελος εξόδου
-    local map
+    local map=""
     case "$1" in
         ql)  # «sinclair QL», καθαρισμένο και σε vector από σκαναρίσματα
             map="-e s/#1F1A17/#F2F2F2/ -e s/#8C929A/#EEF0F2/ -e s/#4A5057/#A3A9B0/"
@@ -351,11 +367,30 @@ QL_LOGO_SVG
 </svg>
 MZ700_LOGO_SVG
             ;;
+        atarifalcon)  # «ATARI FALCON030», το σήμα του υπολογιστή ξαναφτιαγμένο σε vector από φωτογραφίες
+                      # (το Fuji είναι το σήμα «atari» του Simple Icons, CC0). Έχει δικό του σκούρο φόντο,
+                      # γι' αυτό ταιριάζει ίδιο και στις δύο λίστες.
+            cat > "$2/system.svg" <<'FALCON_LOGO_SVG'
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="137" viewBox="0 0 1240 137">
+<path fill="#4E5154" stroke="#222426" stroke-width="4.5" stroke-linejoin="miter" d="M1114.89 129.75L6.89 129.75L125.11 7.25L1233.11 7.25L1114.89 129.75Z"/>
+<path fill="#F4F4F4" d="M98.29 124.24C98.29 124.24 115.88 122.39 129.58 111.77C142.62 101.68 147.34 92.98 150.6 83.13C153.85 73.27 154.34 49.55 154.34 42.52L154.34 23.25L146.23 23.25L146.23 30.39C146.09 41.07 145.11 61.35 139.9 74.56C127.3 106.4 98.29 109.19 98.29 109.19ZM232.09 124.24C232.09 124.24 214.51 122.39 200.82 111.77C187.76 101.68 183.05 92.98 179.79 83.13C176.54 73.27 176.05 49.55 176.05 42.52L176.05 23.25L184.15 23.25L184.15 30.39C184.29 41.07 185.28 61.35 190.5 74.56C203.09 106.4 232.09 109.19 232.09 109.19ZM157.72 23.26L172.69 23.26L172.69 124.25L157.72 124.25ZM670.21 77.25L660.59 77.25L660.59 25.25L684.51 25.25L684.51 35.13L670.21 35.13L670.21 46.57L682.95 46.57L682.95 55.93L670.21 55.93L670.21 77.25ZM699.99 77.25L690.89 77.25L703.65 27.21C703.95 26.06 704.99 25.25 706.17 25.25L712.01 25.25C713.2 25.25 714.24 26.06 714.53 27.21L727.29 77.25L718.19 77.25L715.28 65.81L702.91 65.81L699.99 77.25ZM709.09 41.56L705.3 56.45L712.89 56.45L709.09 41.56ZM730.99 77.25L730.99 25.25L740.87 25.25L740.87 67.37L759.59 67.37L759.59 77.25L730.99 77.25ZM792.68 77.09C782.61 81.11 771.33 77.68 764.59 68.56L764.59 68.56C757.85 59.43 757.13 46.63 762.81 36.68L762.81 36.68C768.48 26.72 779.3 21.81 789.74 24.45L787.54 34L787.54 34C781.17 32.3 774.58 35.46 771.12 41.87L771.12 41.87C767.66 48.28 768.09 56.52 772.2 62.39L772.2 62.39C776.31 68.26 783.19 70.47 789.33 67.88ZM845.39 51.25C845.39 66.44 834.16 78.75 820.29 78.75L820.29 78.75C806.43 78.75 795.19 66.44 795.19 51.25L795.19 51.25C795.19 36.06 806.43 23.75 820.29 23.75L820.29 23.75C834.16 23.75 845.39 36.06 845.39 51.25ZM835.59 51.25C835.59 41.47 828.74 33.55 820.29 33.55L820.29 33.55C811.84 33.55 804.99 41.47 804.99 51.25L804.99 51.25C804.99 61.03 811.84 68.95 820.29 68.95L820.29 68.95C828.74 68.95 835.59 61.03 835.59 51.25ZM860.31 77.25L850.69 77.25L850.69 25.25L861.61 25.25L882.67 60.92L882.67 25.25L892.29 25.25L892.29 77.25L881.37 77.25L860.31 41.56L860.31 77.25ZM906.49 55.76C906.49 36.7 921.94 21.25 941 21.25L941 21.25C960.06 21.25 975.51 36.7 975.51 55.76L975.51 88.24L975.51 88.24C975.51 107.3 960.06 122.75 941 122.75L941 122.75C921.94 122.75 906.49 107.3 906.49 88.24L906.49 55.76ZM926.29 54.24L926.29 90.27C926.29 98.4 932.88 104.99 941 104.99L941 104.99C949.13 104.99 955.72 98.4 955.72 90.27L955.72 90.27L955.72 54.24C955.72 46.11 949.13 39.52 941 39.52L941 39.52C932.88 39.52 926.29 46.11 926.29 54.24ZM1050.79 55.76C1050.79 36.7 1066.24 21.25 1085.3 21.25L1085.3 21.25C1104.36 21.25 1119.81 36.7 1119.81 55.76L1119.81 88.24L1119.81 88.24C1119.81 107.3 1104.36 122.75 1085.3 122.75L1085.3 122.75C1066.24 122.75 1050.79 107.3 1050.79 88.24L1050.79 55.76ZM1070.59 54.24L1070.59 90.27C1070.59 98.4 1077.18 104.99 1085.3 104.99L1085.3 104.99C1093.43 104.99 1100.02 98.4 1100.02 90.27L1100.02 90.27L1100.02 54.24C1100.02 46.11 1093.43 39.52 1085.3 39.52L1085.3 39.52C1077.18 39.52 1070.59 46.11 1070.59 54.24ZM984.97 40.67C989.69 26.98 1003.95 19.02 1018.08 22.2L1018.08 22.2C1032.21 25.37 1041.69 38.66 1040.09 53.06L1040.09 53.06C1038.49 67.45 1026.33 78.34 1011.85 78.34L1011.85 60.58L1011.85 60.58C1017.28 60.58 1021.84 56.5 1022.44 51.1L1022.44 51.1C1023.04 45.7 1019.48 40.72 1014.18 39.53L1014.18 39.53C1008.88 38.33 1003.54 41.32 1001.77 46.45ZM1012.35 60.58C1027.79 60.58 1040.86 71.95 1043.01 87.23L1043.01 87.23C1045.16 102.51 1035.72 117.04 1020.89 121.3L1020.89 121.3C1006.05 125.55 990.35 118.23 984.07 104.13L1000.3 96.91L1000.3 96.91C1002.97 102.91 1009.67 106.04 1015.99 104.22L1015.99 104.22C1022.31 102.41 1026.33 96.22 1025.42 89.7L1025.42 89.7C1024.5 83.19 1018.93 78.34 1012.35 78.34ZM1004.99 78.34L1004.99 60.58L1015.14 60.58L1015.14 78.34L1004.99 78.34Z"/>
+<path fill="#4FA7E3" d="M259.69 123.25L243.19 123.25L270.17 26.9C270.78 24.74 272.74 23.25 274.99 23.25L284.4 23.25C286.64 23.25 288.61 24.74 289.22 26.9L316.19 123.25L299.69 123.25L293.39 100.75L265.99 100.75L259.69 123.25ZM279.69 51.82L270.47 84.75L288.91 84.75L279.69 51.82Z"/>
+<path fill="#4CBF5C" d="M304.74 40.25L304.74 23.25L364.74 23.25L364.74 40.25L342.99 40.25L342.99 123.25L326.49 123.25L326.49 40.25L304.74 40.25Z"/>
+<path fill="#F3E07A" d="M370.34 123.25L353.84 123.25L380.82 26.9C381.43 24.74 383.39 23.25 385.64 23.25L395.05 23.25C397.29 23.25 399.26 24.74 399.87 26.9L426.84 123.25L410.34 123.25L404.04 100.75L376.64 100.75L370.34 123.25ZM390.34 51.82L381.12 84.75L399.56 84.75L390.34 51.82Z"/>
+<path fill="#E4675C" d="M433.79 123.25L433.79 33.25L433.79 33.25C433.79 27.73 438.27 23.25 443.79 23.25L459.79 23.25L459.79 23.25C475.19 23.25 488.4 34.21 491.24 49.34L491.24 49.34C494.09 64.47 485.76 79.48 471.41 85.07L496.04 123.25L478.04 123.25L450.79 81L450.79 123.25ZM450.79 70.25L459.79 70.25C468.08 70.25 474.79 63.53 474.79 55.25L474.79 55.25C474.79 46.97 468.08 40.25 459.79 40.25L459.79 40.25L450.79 40.25Z"/>
+<path fill="#DCCDEB" d="M501.49 123.25L501.49 23.25L517.99 23.25L517.99 123.25L501.49 123.25Z"/>
+</svg>
+FALCON_LOGO_SVG
+            ;;
         *)
             return 1
             ;;
     esac
-    sed $map "$2/system.svg" > "$2/system-light.svg"
+    if [ -n "$map" ]; then
+        sed $map "$2/system.svg" > "$2/system-light.svg"
+    else
+        cp "$2/system.svg" "$2/system-light.svg"
+    fi
 }
 
 # Περιγράμματα ενσωματωμένα στο script -> controller.svg (λευκές γραμμές, το Carbon τις βάφει)
@@ -445,10 +480,60 @@ write_theme() {  # $1=theme dir $2=logo (λίστα συστημάτων) $3=log
 XML
 }
 
+# Carbon 2021: ένα κοινό theme.xml για όλα τα συστήματα, που παίρνει logo από art/systems και
+# περίγραμμα από art/controllers. Για κάθε δικό μας σύστημα φτιάχνω φάκελο <σύστημα> μέσα στο
+# theme (το EmulationStation τον προτιμά από το κοινό theme.xml), που φορτώνει το κοινό theme.xml
+# και αλλάζει μόνο το logo και το περίγραμμα. Τα αρχεία του ίδιου του theme δεν τα αγγίζω.
+#   λίστα συστημάτων: logo στη λωρίδα, περίγραμμα από πάνω (το theme το βάφει στο χρώμα του)
+#   λίστα παιχνιδιών: logo (η ανοιχτή εκδοχή, για τη σκούρα κεφαλίδα) και περίγραμμα
+#   χωρίς logo: μένει το όνομα του συστήματος, όπως το δείχνει το theme
+write_theme_2021() {  # $1=φάκελος $2=logo (λίστα συστημάτων) $3=logo (λίστα παιχνιδιών) $4=tint $5=περίγραμμα $6=ανάλυση του theme
+    local sysview="" more="" tint=""
+    [ -z "$4" ] || tint="
+            <color>$4</color>"
+    if [ -n "$2" ]; then
+        sysview="
+        <image name=\"logo\">
+            <path>./art/$2</path>$tint
+        </image>"
+        more="
+
+    <view name=\"basic, detailed, video, grid\">
+        <image name=\"logo\">
+            <path>./art/$3</path>
+        </image>
+    </view>"
+    fi
+    if [ -n "$5" ]; then
+        sysview="$sysview
+        <image name=\"controller\" extra=\"true\">
+            <path>./art/$5</path>
+        </image>"
+        more="$more
+
+    <view name=\"basic, detailed, video\">
+        <image name=\"controller\" extra=\"true\">
+            <path>./art/$5</path>
+        </image>
+    </view>"
+    fi
+    # Η ανάλυση δεν περνά από το include: χωρίς αυτήν οι θέσεις του theme βγαίνουν λάθος.
+    $SUDO tee "$1/theme.xml" >/dev/null <<XML
+<theme>
+    <formatVersion>6</formatVersion>
+    <resolution>$6</resolution>
+    <include>./../theme.xml</include>
+
+    <view name="system">$sysview
+    </view>$more
+</theme>
+XML
+}
+
 # Κατεβάζει logo και περίγραμμα και φτιάχνει το theme. Ορίζει τα HAVE_LOGO / HAVE_CTRL.
 install_theme() {  # $1=theme folder $2=kind $3=color $4=logo url $5=controller url
     local work="$tmp/theme-$1" dir="$ES_ETC/themes/$THEME_SET/$1" ext="${4##*.}" cext="${5##*.}"
-    local sys="" lst="" tint="" ctrl="" f
+    local sys="" lst="" tint="" ctrl="" f pair map ts d res
     HAVE_LOGO=0
     HAVE_CTRL=0
     mkdir -p "$work"
@@ -457,7 +542,7 @@ install_theme() {  # $1=theme folder $2=kind $3=color $4=logo url $5=controller 
             sys=system.svg
             lst=system-light.svg
         fi
-    elif curl -fsSL "$4" -o "$work/src.$ext" 2>/dev/null; then
+    elif fetch "$4" "$work/src.$ext"; then
         case "$2" in
             si)
                 if make_si_logo "$work/src.$ext" "$work" "$3"; then
@@ -473,11 +558,21 @@ install_theme() {  # $1=theme folder $2=kind $3=color $4=logo url $5=controller 
                 cp "$work/src.$ext" "$work/system.$ext"
                 sys="system.$ext"; lst="$sys"
                 ;;
+            recolor)
+                # χρώμα = ζεύγη «σκούρο>ανοιχτό» χωρισμένα με κόμμα, π.χ. 000000>FFFFFF,939598>C9CBCE
+                cp "$work/src.$ext" "$work/system.svg"
+                map=()
+                for pair in ${3//,/ }; do
+                    map+=(-e "s/#${pair%%>*}/#${pair#*>}/gI")
+                done
+                sed "${map[@]}" "$work/src.$ext" > "$work/system-light.svg"
+                sys=system.svg; lst=system-light.svg
+                ;;
             bato)
                 cp "$work/src.$ext" "$work/system.svg"
                 sys=system.svg; lst=system.svg
                 # λευκή εκδοχή για το σκούρο φόντο της λίστας παιχνιδιών, αν υπάρχει
-                if curl -fsSL "${4%.svg}-w.svg" -o "$work/system-light.svg" 2>/dev/null; then
+                if fetch "${4%.svg}-w.svg" "$work/system-light.svg"; then
                     lst=system-light.svg
                 fi
                 ;;
@@ -487,15 +582,30 @@ install_theme() {  # $1=theme folder $2=kind $3=color $4=logo url $5=controller 
         if inline_controller "${5#inline:}" "$work"; then
             ctrl=controller.svg
         fi
-    elif curl -fsSL "$5" -o "$work/controller.$cext" 2>/dev/null; then
+    elif fetch "$5" "$work/controller.$cext"; then
         ctrl="controller.$cext"
     fi
     [ -n "$sys$ctrl" ] || return 1
-    $SUDO mkdir -p "$dir/art"
-    for f in $sys $lst $ctrl; do
-        $SUDO cp "$work/$f" "$dir/art/$f"
+    if [ $HAVE_CARBON = 1 ]; then
+        $SUDO mkdir -p "$dir/art"
+        for f in $sys $lst $ctrl; do
+            $SUDO cp "$work/$f" "$dir/art/$f"
+        done
+        write_theme "$dir" "$sys" "$lst" "$tint" "$ctrl"
+    fi
+    for ts in $SETS_2021; do
+        d="$ES_ETC/themes/$ts"
+        # συστήματα που έχει ήδη το ίδιο το Carbon 2021: δεν τα αγγίζω
+        if [ -f "$d/art/systems/$1.svg" ]; then
+            continue
+        fi
+        res=$(xmlstarlet sel -t -v "/theme/resolution" "$d/theme.xml" 2>/dev/null || true)
+        $SUDO mkdir -p "$d/$1/art"
+        for f in $sys $lst $ctrl; do
+            $SUDO cp "$work/$f" "$d/$1/art/$f"
+        done
+        write_theme_2021 "$d/$1" "$sys" "$lst" "$tint" "$ctrl" "${res:-1920 1080}"
     done
-    write_theme "$dir" "$sys" "$lst" "$tint" "$ctrl"
     [ -z "$sys" ] || HAVE_LOGO=1
     [ -z "$ctrl" ] || HAVE_CTRL=1
 }
@@ -564,13 +674,16 @@ while IFS='|' read -r name full kind color url ext cmd platform theme pkgs ctrlu
     printf -- '-> %-14s %-22s %s | %s\n' "$name" "$full" "$status" "$look"
 done 3< "$tmp/plan"
 
-# Έλεγχος ότι το ενεργό theme είναι το Carbon
+# Έλεγχος ότι το ενεργό theme είναι ένα από αυτά που πήραν τα logo
+done_sets="$SETS_2021"
+[ $HAVE_CARBON = 0 ] || done_sets=" $THEME_SET$done_sets"
 cur=$(sed -n 's/.*name="ThemeSet" value="\([^"]*\)".*/\1/p' "$HOME/.emulationstation/es_settings.cfg" 2>/dev/null || true)
-if [ -n "$cur" ] && [ "$cur" != "$THEME_SET" ]; then
-    echo "ΠΡΟΣΟΧΗ: το ενεργό theme σου είναι \"$cur\", ενώ τα logo μπήκαν στο \"$THEME_SET\"."
+if [ -n "$cur" ] && [[ "$done_sets " != *" $cur "* ]]; then
+    echo "ΠΡΟΣΟΧΗ: το ενεργό theme σου είναι \"$cur\", ενώ τα logo μπήκαν στα:$done_sets"
 fi
 
 echo
+echo "Themes:$done_sets"
 [ -z "$BACKUP" ] || echo "Αντίγραφο ασφαλείας του es_systems.cfg: $BACKUP"
 [ -z "$nologo" ] || echo "Χωρίς logo (φαίνεται το όνομα):$nologo"
 [ -z "$noctrl" ] || echo "Χωρίς περίγραμμα:$noctrl"
