@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # retropie-extra-systems.sh
-# Βάζει συστήματα στη λίστα του EmulationStation (RetroPie, theme Carbon), με το logo τους
-# και το περίγραμμα της κονσόλας/του υπολογιστή, όπως τα συστήματα του ίδιου του Carbon.
+# Βάζει συστήματα στη λίστα του EmulationStation (RetroPie, themes Carbon και Carbon 2021), με το
+# logo τους και το περίγραμμα της κονσόλας/του υπολογιστή, όπως τα συστήματα του ίδιου του theme.
 #
 #   bash retropie-extra-systems.sh                    -> όλα τα συστήματα της λίστας DEFAULT
 #   bash retropie-extra-systems.sh gamecom pv1000     -> μόνο αυτά (οποιοδήποτε όνομα συστήματος του Batocera)
@@ -9,6 +9,8 @@
 # Για κάθε σύστημα:
 #   - logo (λευκή εκδοχή για το σκούρο φόντο, όπου υπάρχει) και περίγραμμα από το Carbon
 #     του Batocera, σε theme στο /etc/emulationstation/themes/carbon/<σύστημα>
+#     και, όπου είναι εγκατεστημένο, στο /etc/emulationstation/themes/carbon-2021/<σύστημα>
+#     (και στις παραλλαγές carbon-2021-centered και carbon-2021-nometa)
 #   - εγγραφή στο es_systems.cfg, σε αλφαβητική σειρά, όπως κάνει και το RetroPie:
 #       * αν το RetroPie έχει emulator γι' αυτό (π.χ. zx81 -> lr-81), ακριβώς όπως θα το έφτιαχνε
 #         το RetroPie, ώστε να παίζει μόλις εγκαταστήσεις τον emulator
@@ -20,7 +22,7 @@
 # μόνο ανανεώνει το logo και το περίγραμμά τους.
 
 DEFAULT="c128 ps4 ps5 switch2 xbox xbox360 xboxone xboxseriesx zx81 amigacdtv apple2gs arcadia arduboy
-atarifalcon bennugd cdi dsi easyrpg electron flash fm7 fmtowns gamecom j2me lowresnx megaduck model3 msx2 msxturbor mz700 ngage openbor palm pc6001 pet plus4 psvita ql scv segapico sgb spectravideo sufami supervision tic80 uzebox vic20 vircon32 vmu vsmile wasm4 windows x1 gta6"
+atarifalcon bennugd cdi dsi easyrpg electron flash fm7 fmtowns gamecom j2me lowresnx megaduck model2 model3 msx2 msxturbor mz700 ngage openbor palm pc6001 pet plus4 psvita ql scv segapico sgb spectravideo sufami supervision tic80 uzebox vic20 vircon32 vmu vsmile wasm4 windows x1 gta6"
 
 SI="https://raw.githubusercontent.com/simple-icons/simple-icons/16.39.0/icons"
 BATO_ROOT="https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/58399d91a3b46ef4b70919c9fcb9c10323d5a550/art"
@@ -49,6 +51,8 @@ xboxseriesx|Xbox Series X|white|107C10|$RPS5/XBOX%20Series%20X.png|xbox360.svg
 switch2|Nintendo Switch 2||||switch.svg
 atarifalcon|Atari Falcon|inline||inline:atarifalcon|atarist.svg
 dsi|Nintendo DSi|recolor|000000>FFFFFF,939598>C9CBCE|https://upload.wikimedia.org/wikipedia/commons/d/dd/Nintendo_DSi_logo.svg|nds.svg
+model2|Sega Model 2||||
+model3|Sega Model 3||||
 palm|Palm OS||||
 pc6001|NEC PC-6001|bato||$BATO/pc60.svg|
 plus4|Commodore Plus/4||||cplus4.svg
@@ -86,7 +90,16 @@ die() { echo "ΣΦΑΛΜΑ: $*" >&2; exit 1; }
 fetch() { curl -fsSL -A "$UA" "$1" -o "$2" 2>/dev/null; }  # $1=url $2=αρχείο
 
 [ "$(id -u)" -ne 0 ] || die "τρέξ' το χωρίς sudo, ως ο χρήστης του RetroPie (pi)"
-[ -f "$ES_ETC/themes/$THEME_SET/carbon.xml" ] || die "δεν βρέθηκε το theme Carbon στο $ES_ETC/themes/$THEME_SET"
+# Carbon 2021: το προεπιλεγμένο theme στις νεότερες εκδόσεις του RetroPie, μαζί με τις παραλλαγές του
+HAVE_CARBON=0
+[ ! -f "$ES_ETC/themes/$THEME_SET/carbon.xml" ] || HAVE_CARBON=1
+SETS_2021=""
+for d in "$ES_ETC/themes/carbon-2021" "$ES_ETC/themes/carbon-2021-"*; do
+    if [ -f "$d/theme.xml" ]; then
+        SETS_2021="$SETS_2021 ${d##*/}"
+    fi
+done
+[ $HAVE_CARBON = 1 ] || [ -n "$SETS_2021" ] || die "δεν βρέθηκε ούτε το Carbon ούτε το Carbon 2021 στο $ES_ETC/themes"
 for c in curl python3 xmlstarlet; do
     command -v "$c" >/dev/null || die "λείπει το $c"
 done
@@ -467,10 +480,60 @@ write_theme() {  # $1=theme dir $2=logo (λίστα συστημάτων) $3=log
 XML
 }
 
+# Carbon 2021: ένα κοινό theme.xml για όλα τα συστήματα, που παίρνει logo από art/systems και
+# περίγραμμα από art/controllers. Για κάθε δικό μας σύστημα φτιάχνω φάκελο <σύστημα> μέσα στο
+# theme (το EmulationStation τον προτιμά από το κοινό theme.xml), που φορτώνει το κοινό theme.xml
+# και αλλάζει μόνο το logo και το περίγραμμα. Τα αρχεία του ίδιου του theme δεν τα αγγίζω.
+#   λίστα συστημάτων: logo στη λωρίδα, περίγραμμα από πάνω (το theme το βάφει στο χρώμα του)
+#   λίστα παιχνιδιών: logo (η ανοιχτή εκδοχή, για τη σκούρα κεφαλίδα) και περίγραμμα
+#   χωρίς logo: μένει το όνομα του συστήματος, όπως το δείχνει το theme
+write_theme_2021() {  # $1=φάκελος $2=logo (λίστα συστημάτων) $3=logo (λίστα παιχνιδιών) $4=tint $5=περίγραμμα $6=ανάλυση του theme
+    local sysview="" more="" tint=""
+    [ -z "$4" ] || tint="
+            <color>$4</color>"
+    if [ -n "$2" ]; then
+        sysview="
+        <image name=\"logo\">
+            <path>./art/$2</path>$tint
+        </image>"
+        more="
+
+    <view name=\"basic, detailed, video, grid\">
+        <image name=\"logo\">
+            <path>./art/$3</path>
+        </image>
+    </view>"
+    fi
+    if [ -n "$5" ]; then
+        sysview="$sysview
+        <image name=\"controller\" extra=\"true\">
+            <path>./art/$5</path>
+        </image>"
+        more="$more
+
+    <view name=\"basic, detailed, video\">
+        <image name=\"controller\" extra=\"true\">
+            <path>./art/$5</path>
+        </image>
+    </view>"
+    fi
+    # Η ανάλυση δεν περνά από το include: χωρίς αυτήν οι θέσεις του theme βγαίνουν λάθος.
+    $SUDO tee "$1/theme.xml" >/dev/null <<XML
+<theme>
+    <formatVersion>6</formatVersion>
+    <resolution>$6</resolution>
+    <include>./../theme.xml</include>
+
+    <view name="system">$sysview
+    </view>$more
+</theme>
+XML
+}
+
 # Κατεβάζει logo και περίγραμμα και φτιάχνει το theme. Ορίζει τα HAVE_LOGO / HAVE_CTRL.
 install_theme() {  # $1=theme folder $2=kind $3=color $4=logo url $5=controller url
     local work="$tmp/theme-$1" dir="$ES_ETC/themes/$THEME_SET/$1" ext="${4##*.}" cext="${5##*.}"
-    local sys="" lst="" tint="" ctrl="" f pair map
+    local sys="" lst="" tint="" ctrl="" f pair map ts d res
     HAVE_LOGO=0
     HAVE_CTRL=0
     mkdir -p "$work"
@@ -523,11 +586,26 @@ install_theme() {  # $1=theme folder $2=kind $3=color $4=logo url $5=controller 
         ctrl="controller.$cext"
     fi
     [ -n "$sys$ctrl" ] || return 1
-    $SUDO mkdir -p "$dir/art"
-    for f in $sys $lst $ctrl; do
-        $SUDO cp "$work/$f" "$dir/art/$f"
+    if [ $HAVE_CARBON = 1 ]; then
+        $SUDO mkdir -p "$dir/art"
+        for f in $sys $lst $ctrl; do
+            $SUDO cp "$work/$f" "$dir/art/$f"
+        done
+        write_theme "$dir" "$sys" "$lst" "$tint" "$ctrl"
+    fi
+    for ts in $SETS_2021; do
+        d="$ES_ETC/themes/$ts"
+        # συστήματα που έχει ήδη το ίδιο το Carbon 2021: δεν τα αγγίζω
+        if [ -f "$d/art/systems/$1.svg" ]; then
+            continue
+        fi
+        res=$(xmlstarlet sel -t -v "/theme/resolution" "$d/theme.xml" 2>/dev/null || true)
+        $SUDO mkdir -p "$d/$1/art"
+        for f in $sys $lst $ctrl; do
+            $SUDO cp "$work/$f" "$d/$1/art/$f"
+        done
+        write_theme_2021 "$d/$1" "$sys" "$lst" "$tint" "$ctrl" "${res:-1920 1080}"
     done
-    write_theme "$dir" "$sys" "$lst" "$tint" "$ctrl"
     [ -z "$sys" ] || HAVE_LOGO=1
     [ -z "$ctrl" ] || HAVE_CTRL=1
 }
@@ -596,13 +674,16 @@ while IFS='|' read -r name full kind color url ext cmd platform theme pkgs ctrlu
     printf -- '-> %-14s %-22s %s | %s\n' "$name" "$full" "$status" "$look"
 done 3< "$tmp/plan"
 
-# Έλεγχος ότι το ενεργό theme είναι το Carbon
+# Έλεγχος ότι το ενεργό theme είναι ένα από αυτά που πήραν τα logo
+done_sets="$SETS_2021"
+[ $HAVE_CARBON = 0 ] || done_sets=" $THEME_SET$done_sets"
 cur=$(sed -n 's/.*name="ThemeSet" value="\([^"]*\)".*/\1/p' "$HOME/.emulationstation/es_settings.cfg" 2>/dev/null || true)
-if [ -n "$cur" ] && [ "$cur" != "$THEME_SET" ]; then
-    echo "ΠΡΟΣΟΧΗ: το ενεργό theme σου είναι \"$cur\", ενώ τα logo μπήκαν στο \"$THEME_SET\"."
+if [ -n "$cur" ] && [[ "$done_sets " != *" $cur "* ]]; then
+    echo "ΠΡΟΣΟΧΗ: το ενεργό theme σου είναι \"$cur\", ενώ τα logo μπήκαν στα:$done_sets"
 fi
 
 echo
+echo "Themes:$done_sets"
 [ -z "$BACKUP" ] || echo "Αντίγραφο ασφαλείας του es_systems.cfg: $BACKUP"
 [ -z "$nologo" ] || echo "Χωρίς logo (φαίνεται το όνομα):$nologo"
 [ -z "$noctrl" ] || echo "Χωρίς περίγραμμα:$noctrl"
